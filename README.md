@@ -2,6 +2,8 @@
 
 BenchScanHK 0.8.3 — 以《丝之歌》BenchScan 的界面和交互为模板移植到《空洞骑士》。0.8.1 先把地图传送做了出来，0.8.2 把地图这一层的观感和交互补齐到丝之歌版的样子。
 
+> 下载 / Download: [GitHub Releases v0.8.3-hk](https://github.com/fushengzhenjun/BenchScanHK/releases/tag/v0.8.3-hk) · [ModDB mirror](https://www.moddb.com/mods/bench-warp-chair-warp-hollow-knight)
+
 ## 这个版本做了什么
 
 - **界面/交互按丝之歌原版仿制**：自绘 UGUI、暂停菜单入口、列表 / 平铺 / 分栏 / 极简四种布局、主题配色、语言切换、预览、临时长椅等，都沿用丝之歌那套结构。
