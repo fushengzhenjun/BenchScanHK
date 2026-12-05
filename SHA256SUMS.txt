@@ -1,0 +1,4 @@
+﻿e645d46d831e1de5ebeb5e48c9adceb4f422c9bd6b1a38a26a4035e08bb89f1f  BenchScanHK-0.8.3-HK.zip
+0f9285f88f4c8eeaf92d2514064e12c8386441cf80b6732e43d8f20922e1294b  BenchScanHK-0.8.3-plugin-only.zip
+21e781166866196e8177eaab17045c489dfc753d728de940ac953ab214815c14  BenchScanHKMap-0.1.0.zip
+3c961ddf0bc16c5eccc332b13ee5c582a14ee4d52d1f5c338e5546a4d425f483  BenchScanHKMap-0.1.0-plugin-only.zip
