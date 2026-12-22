@@ -1,74 +1,30 @@
-# Bench Warp (Chair Warp) 0.8.3 — Hollow Knight
+# BenchScanHK 0.9.41（空洞骑士）— 修复临时长椅死亡后重生异常
 
-A pause-menu bench ledger and map-pin teleport layer for Hollow Knight, ported from the Silksong BenchScan / Bench Warp interface.
+## 本次更新
 
-Tested on **Hollow Knight 1.5.78.11833** (Steam, Windows, Unity 2020.2.2 / Mono).
+- **修复临时长椅死亡后无法正常重生**：原版 `Bench Control` 在临时长椅休息时会把克隆体标记 `BenchScan Placed Bench (Bench)`（`respawnType=1`）写入存档复活点，导致死亡后角色重生异常、角色不可见或 ESC 暂停失效。现在 `PlacedBenchManager.RepairCloneRespawnMarker()` 会在每帧维护阶段检测该异常复活点，并自动修正为常驻标记 `BenchScan Placed Bench`（`respawnType=0`），随后节流保存。
+- **兼容保留**：0.9.40 的临时长椅原版重生路径、角色站立点、离屏兜底修复，以及更早版本的长椅抽屉、地图图钉、手柄支持与光标修复全部保留。
 
-## Downloads
+## 下载文件
 
-| File | Use |
-|---|---|
-| `BenchScanHK-0.8.3-HK.zip` | All-in-One: BepInEx 5.4.23.2 + full plugin. Clean game folder. |
-| `BenchScanHK-0.8.3-plugin-only.zip` | Full plugin only. For users who already have BepInEx 5. |
-| `BenchScanHKMap-0.1.0.zip` | Map-only All-in-One. Mutually exclusive with the full build. |
-| `BenchScanHKMap-0.1.0-plugin-only.zip` | Map-only plugin. For users who already have BepInEx 5. |
+| 文件 | 说明 |
+| --- | --- |
+| `BenchScanHK-0.9.41-HK.zip` | 完整包：BepInEx + 插件 + 预览图 + 一键安装/卸载脚本 |
+| `BenchScanHK-0.9.41-plugin-only.zip` | 仅插件包：已有 BepInEx 5.4.x 时使用 |
+| `SHA256SUMS-0.9.41.txt` | 三个文件的 SHA256 校验值 |
 
-Do not install the full build and the map-only build together.
+两个压缩包内均附带完整详细的 `安装说明.txt`（含手柄操作验证与故障排查、通用前置、完整包一键/手动安装、仅插件包安装、卸载与选包说明）。
 
-## Features
+## 验证
 
-- 49 fixed vanilla benches across 19 areas
-- Pause-menu bench drawer with list / grid / columns / minimal layouts
-- Theme colors, preview cards and one temporary bench
-- Per-save discovery memory
-- Map pins on mapped rooms, hover label, click-to-warp
-- Left-click map drag with a drag threshold
-- Cursor unlock patch for the map screen
-- 11 interface languages, with bench and area names localized in all of them (zh-Hans, zh-Hant, en, fr, de, it, es, ja, ko, pt-BR, ru)
+- Release 构建 0 警告 0 错误；`BenchScanHK.dll` 388,608 字节，SHA-256 `83711816F98444B2DD010AF8CB1A81B6CDBE1E82433B7E3A56C532AD78CD37C3`。
+- 49 个固定长椅全量传送：49/49 PASS，0 FAIL。
+- 临时长椅放置与传送：PASS，落地后 `ui=PLAYING`、`gs=PLAYING`、`heroActive=True`、`respawn=Room_Tram/BenchScan Placed Bench type=0`。
+- 灵魂沼地临时长椅死亡重生回归：`death-final PASS`；日志确认 `Repaired placed-bench clone respawn marker ... (type 0)`，无 Error / MISSING / -20000。
+- 玩家安装流程模拟复测：完整包 `一键安装.bat` 装到纯净游戏目录后，后台传送测试 49/49 PASS，临时长椅 PASS。
 
-## Installation
+## 兼容性
 
-### All-in-One
-
-1. Close the game.
-2. Extract the ZIP outside the game folder.
-3. Run `一键安装.bat` and confirm the game directory.
-4. Start the game from Steam.
-
-### Plugin-only
-
-1. Close the game.
-2. Copy `BepInEx\plugins\BenchScanHK\` into the game's `BepInEx\plugins\`.
-3. Keep `Newtonsoft.Json.dll` in the same folder.
-4. Start the game from Steam.
-
-### Map-only
-
-Install `BenchScanHKMap` instead. Press `I`, then `]` to open the map page. Remove `BepInEx\plugins\BenchScanHK` first if the full build is installed.
-
-## Requirements
-
-- Windows 10 / 11, 64-bit
-- Steam Hollow Knight 1.5.78.11833 (tested)
-- BepInEx 5.4.23.2
-- No Benchwarp, Modding API, Satchel or HKMirror required
-- BepInEx 6 is not supported
-
-## Known limitations
-
-- Pins are anchored to room map anchors, not exact bench pixel positions.
-- Only mapped rooms show pins.
-- The cursor patch needs a full game restart.
-- Warping writes the destination bench as the current respawn point; back up your save first.
-- Newer 1.5.12xxx builds may require a rebuild.
-
-## Credits
-
-- Team Cherry — Hollow Knight and its assets; unofficial fan project, not endorsed.
-- homothety — Benchwarp BaseBenchList (LGPL-2.1); fixed bench data derived from Benchwarp.
-- BepInEx, UnityDoorstop, HarmonyX, MonoMod, Mono.Cecil, Newtonsoft.Json.
-- The BenchScan / Bench Warp interface was originally built for Hollow Knight: Silksong by the same author.
-
-## License
-
-Code: MIT. Fixed bench data: LGPL-2.1. BepInEx / UnityDoorstop: LGPL-2.1. HarmonyX / MonoMod / Mono.Cecil / Newtonsoft.Json: MIT. Game assets remain Team Cherry property.
+- 测试环境：Hollow Knight 1.5.78.11833（便携版）与 1.5.12620
+- 前置：BepInEx 5.4.x（已包含在完整包内）
+- 旧版本 0.9.40 / 0.9.39 / 0.9.38 / 0.9.37 / 0.9.34 / 0.9.33 / 0.9.31 / 0.9.30 / 0.9.28 等继续保留
