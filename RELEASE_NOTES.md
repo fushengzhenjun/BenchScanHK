@@ -1,38 +1,43 @@
-# BenchScanHK 0.9.45（空洞骑士）— 修复临时长椅下线后上线卡死/坏档
+# BenchScanHK 0.9.46（空洞骑士）— 版本号升级：安装说明新增临时长椅卡死/坏档紧急补救办法
 
 ## 本次更新
 
-- **修复在临时长椅处下线后上线卡死/坏档**：此前临时长椅记录写在全局文件 `BepInEx\config\BenchScan\placed_bench.json`，不区分存档槽；多存档或场景错位时旧记录会被错误套用到当前存档，而恢复逻辑见到 `HasPlaced=true` 就提前返回，其余修复又要求 `respawnScene == 当前场景`。存档复活点指向失效的 `BenchScan Placed Bench` / `BenchScan Placed Bench (Bench)`（`type=1`）时，`HeroController.Respawn()` 中断，角色停在 `(-20000, 20000)`、`disablePause=true`，暂停和菜单全部打不开（玩家反馈的“临时椅子处下线，再上线全卡住”）。
-  - 临时长椅记录改为按存档槽保存为 `BepInEx\config\BenchScan\saves\placed-bench-<槽位>.json`；旧的全局 `placed_bench.json` 只收编与当前存档匹配的记录，迁移后改名为 `placed_bench.json.migrated-<时间>`，不匹配则忽略。
-  - `PlacedBenchRespawnRecovery` 只处理当前存档确实匹配临时长椅记录的坏档，场景加载时恢复到当前场景真实重生点（优先 `RestBench` / `Start`）。
-  - 新增 `PlacedBenchRespawnGuard`（Harmony）：在 `HeroController.Respawn()` 与 `GameManager.SaveGame()` 前把不可用的临时长椅复活点规范为有效复活点（canonical / type 0 或改到当前房间真实 RespawnMarker）。
-- **修复恢复结果不落盘**：加载帧恢复完内存后不再因提前返回而跳过自动保存；进入 PLAYING 后会补存一次（日志 `Saved recovered orphaned placed-bench respawn.`），再次读档不会复发。
-- **清理无效临时长椅索引行**：扫描器忽略名字为临时长椅占位标记的 clone（不再扫出 `New bench: BenchScan Placed Bench (Bench)` 垃圾行）；目标为临时长椅但当前存档槽没有记录时取消传送并移除对应失效索引行；切换存档后自动同步当前槽位的临时长椅记录。
-- **兼容保留**：0.9.44 的英文旧条目过滤、区域代码中文映射与损坏固定表恢复，0.9.43 的到达窗口暂停/背包修复，0.9.42 的缺配置坏档修复，以及更早版本的克隆复活标记、原版重生路径、长椅抽屉、地图图钉、手柄与光标修复全部保留。
+- **版本号升级到 0.9.46**：本次只更新版本号与安装说明，插件玩法 / 修复逻辑沿用 0.9.45，功能没有变化。DLL 文件版本 `0.9.46.0`，插件日志版本 `0.9.46`。
+- **安装说明新增「五、临时长椅卡死/坏档紧急补救办法」**：`安装说明.txt` 中新增完整补救流程——
+  - 先确认症状：此前在 BenchScan 的临时长椅处存档 / 退出，重进后角色卡住、ESC 暂停 / 背包打不开、地图停在临时椅子处。
+  - 任何操作前先备份：强制退出游戏并暂停 Steam 云同步，备份 `AppData\LocalLow\Team Cherry\Hollow Knight\` 整个目录、`BepInEx\config\BenchScan\` 和 `BepInEx\LogOutput.log`。
+  - 方法 1（首选）：升级 0.9.46 自动修复，读卡死存档等 3~10 秒，插件自动把复活点修回当前场景真实长椅并补存（日志 `Saved recovered orphaned placed-bench respawn.`）。
+  - 方法 2：回滚到出问题前的 `userN.dat` 存档备份。
+  - 方法 3：用存档编辑器把 `respawnScene`、`respawnMarkerName`、`respawnType` 改回原版固定长椅（附德特茅斯、温泉、石之圣所、布蕾塔示例）。
+  - 方法 4：旧版 0.9.44 临时偏方（把 `placed_bench.json` 改名 `.bak` 后启动等 3~10 秒，成功立刻升级 0.9.46）。
+  - 不要做的事，以及到 B 站「浮生半日真君」反馈时需要准备的文件清单。
+- **下载安装说明补充 9.13 条目**：`下载安装说明.md` / `下载安装说明.txt` 增加简版入口，并指向 `安装说明.txt` 第五节。
+- 已在用 0.9.45 且没有遇到坏档的玩家无需强制更新；需要留存或分享坏档修复步骤时下载 0.9.46 即可。
+- 0.9.45 的核心修复全部保留：临时长椅记录按存档槽保存（`BepInEx\config\BenchScan\saves\placed-bench-<槽位>.json`）；旧的全局 `placed_bench.json` 只收编与当前存档匹配的记录并归档；`PlacedBenchRespawnGuard` 在 `HeroController.Respawn()` / `GameManager.SaveGame()` 前规范不可用的临时复活点；`PlacedBenchRespawnRecovery` 只处理当前存档匹配的坏档并补存；扫描器忽略临时长椅 clone；切换存档同步槽位记录。
 
 ## 下载文件
 
-| 文件 | 说明 |
-| --- | --- |
-| `BenchScanHK-0.9.45-HK.zip` | 完整包：BepInEx + 插件 + 预览图 + 一键安装/卸载脚本（67,939,547 字节） |
-| `BenchScanHK-0.9.45-plugin-only.zip` | 仅插件包：已有 BepInEx 5.4.x 时使用（457,862 字节） |
-| `SHA256SUMS-0.9.45.txt` | 两个 ZIP 与包内 DLL 的 SHA256 校验值 |
+| 文件 | 说明 | 字节数 | SHA-256 |
+| --- | --- | ---: | --- |
+| `BenchScanHK-0.9.46-HK.zip` | 完整包：BepInEx + 插件 + 预览图 + 一键安装/卸载脚本 | 67,941,946 | `0D9FA086D71277422EFDD894395475AF1301FE8F88923E99EB0D00154E62BB94` |
+| `BenchScanHK-0.9.46-plugin-only.zip` | 仅插件包：已有 BepInEx 5.4.x 时使用 | 459,562 | `67A549B326A28358D35E942C6F7165540D22F4CE3294A4F249E498C8647AD9EE` |
+| `SHA256SUMS-0.9.46.txt` | 两个 ZIP 与包内 DLL 的 SHA256 校验值 | 303 | `BB11CE7F07FA28015CE19A22434972511F12B1A65CCBBC357B518B0A8C4B0AA2` |
 
-两个压缩包内均附带完整详细的 `安装说明.txt`（含前置、完整包一键/手动安装、仅插件包安装、验证、卸载与故障排查）。
+两个压缩包内均附带升级后的 `安装说明.txt`，包含「五、临时长椅卡死/坏档紧急补救办法」。
 
 ## 验证
 
-- Release 构建 0 警告 0 错误；`BenchScanHK.dll` 409,088 字节，SHA-256 `579D14C4058D6AB2A149454E4DA4ACF0B2F5D1C994F973B9D782E248B2E1CD7D`。
-- 真实游戏 + 干净 BepInEx 环境实测（0.9.44 DLL 造坏档，0.9.45 DLL 读档）：
-  - 复现：0.9.44 读取 clone 名 + `type=1` 坏档 FAIL（`disablePause=True hero=-20000,20000 marker=MISSING`，无法暂停）。
-  - clone 名坏档：0.9.45 PASS，日志 `Orphaned placed-bench respawn recovered to Room_Tram/RestBench` + `Saved recovered orphaned placed-bench respawn.`，`user1.dat` 更新（`4BFA0725…` → `8B3B6EA5…`）；二次加载 PASS、无 `Orphaned` 行、存档不再变化。
-  - `type=1` 坏档：0.9.45 PASS，同样恢复并落盘（`E5E233FC…` → `55A6B2CA…`）；二次加载 PASS、无复发。
-  - 合法旧全局记录基线：PASS——收编为 `saves\placed-bench-slot-1.json`，旧文件归档为 `placed_bench.json.migrated-*`，索引 row 1 条，无 `New bench: BenchScan Placed Bench (Bench)` 垃圾行，暂停正常。
-  - 坐临时长椅保存回归：PASS——日志 `Normalized placed-bench respawn before save: Fungus2_13/BenchScan Placed Bench type=0.`，`repair-check=True`。
-- 测试环境已还原，正式存档 hash 保持 `9FC6B32E…` 不变。
+- Release 构建（`dotnet build -c Release --no-restore`）0 警告 0 错误。
+- `BenchScanHK.dll` 409,088 字节，SHA-256 `8D623A61273733358CA5A15516A95CB8F212D0B3A1E40474D86C3027FB2B8151`，文件版本 `0.9.46.0`。
+- 两个 ZIP `testzip()` 通过；完整包含 92 个条目、仅插件包含 3 个条目；两个包内 `安装说明.txt` 均含「五、临时长椅卡死/坏档紧急补救办法」和 `0.9.46`。
+- 本次只改版本号常量和文档，未改玩法 / 修复逻辑；0.9.45 的真实游戏坏档恢复、旧记录迁移与坐临时长椅保存测试结果继续适用。
 
 ## 兼容性
 
 - 测试环境：Hollow Knight 1.5.78.11833（便携版）与 1.5.12620
 - 前置：BepInEx 5.4.x（已包含在完整包内）
-- 旧版本 0.9.44 / 0.9.42 / 0.9.41 / 0.9.40 / 0.9.39 / 0.9.38 / 0.9.37 / 0.9.34 / 0.9.33 / 0.9.31 / 0.9.30 / 0.9.28 等继续保留
+- 旧版本 0.9.45 / 0.9.44 / 0.9.42 / 0.9.41 / 0.9.40 / 0.9.39 / 0.9.38 / 0.9.37 / 0.9.34 / 0.9.33 / 0.9.31 / 0.9.30 / 0.9.28 等继续保留
+
+## 修复与反馈
+
+如果坏档是按 `安装说明.txt` 第五节操作后仍未解决，请到 B 站搜索 / 私信「浮生半日真君」，带上：游戏版本、BenchScanHK 版本、BepInEx 版本、出问题前放置临时长椅的场景、`BepInEx\LogOutput.log`、`BepInEx\config\BenchScan\` 打包、坏档备份 `userN.dat`，以及已尝试的方法与截图。
