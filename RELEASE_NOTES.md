@@ -1,41 +1,37 @@
-# BenchScanHK 0.9.47（空洞骑士）— 版本号升级：新增随包《坏档与Bug说明》
+# BenchScanHK 0.9.48（空洞骑士）— 修复悬空临时长椅导致的反复死档
 
 ## 本次更新
 
-- **版本号升级到 0.9.47**：本次新增随包文档《坏档与Bug说明.txt》并升级版本号，插件玩法 / 修复逻辑沿用 0.9.45，功能没有变化。DLL 文件版本 `0.9.47.0`，插件日志版本 `0.9.47`。
-- **新增 `坏档与Bug说明.txt`（完整包与仅插件包均附带）**：
-  - 一分钟急救卡：卡死/坏档后的 5 步安全操作顺序。
-  - 坏档、卡死、普通 Bug、非 BenchScan 坏档的区别。
-  - 存档目录、`BepInEx\config\BenchScan`、`LogOutput.log` 文件用途与备份方法。
-  - 0.9.33 ~ 0.9.45 已修复的临时长椅坏档与典型 Bug 清单及对应版本。
-  - 4 种坏档修复方法：升级 0.9.47 自动修复、回滚存档备份、存档编辑器改回复活点、0.9.44 旧版临时偏方。
-  - 按症状排查表、`LogOutput.log` 关键词说明、已知限制、绝不能做的事。
-  - 升级/卸载防坏档建议、B 站反馈模板与材料清单。
-- **安装说明 / 下载安装说明 / README 同步更新**：`安装说明.txt` 增加 0.9.47 条目；`下载安装说明` 增加 9.14 完整坏档与 Bug 排查文档入口；README 顶部与更新记录补充 0.9.47。
-- 已在用 0.9.45 / 0.9.46 且没有遇到坏档的玩家无需强制更新；想留存完整坏档/Bug 排查文档可下载 0.9.47。
-- 0.9.45 的核心修复全部保留：临时长椅记录按存档槽保存（`BepInEx\config\BenchScan\saves\placed-bench-<槽位>.json`）；`PlacedBenchRespawnGuard` 在重生/保存前规范复活点；`PlacedBenchRespawnRecovery` 自动恢复并补存；扫描器忽略临时长椅 clone；切换存档同步槽位记录。
+- **版本号升级到 0.9.48**：针对 0.9.47 仍反复出现的“在临时长椅处下线后重进卡死/持续下坠/重启仍复发”做了真正的代码修复。DLL 文件版本 `0.9.48.0`，插件日志版本 `0.9.48`。
+- **根因**：0.9.47 放置临时长椅时未校验角色脚下是否有 Terrain 地面，找不到地面会回退到主角高度，把悬空临时椅写进 `placed-bench-slot-N.json`；读档时原版 `HeroController.Respawn()` 向下 10 格找不到地面落到 x≈0 空点，坠进虚空后又把该无地面点写成 `hazardRespawnLocation`，于是每次读档都在同一位置循环下坠。
+- **放置阶段硬校验**：要求角色 `onGround` 且脚下 1.35~4 格/向下 10 格真实命中 Terrain 地面；半空、跳跃/下落/冲刺、移动平台或可消失平台等无地面位置会被拒绝并提示「当前位置下方没有可站立的地面，无法放置临时长椅。请站到实地上再试。」，不生成 clone、不写 Current / `placed-bench-slot-N.json` / 索引行。
+- **读档 / 保存前校验**：`SanitizeRespawnBeforeHeroRespawn` 与 `SanitizeRespawnBeforeSave` 会检查临时长椅 marker 下方 10 格是否有 Terrain；悬空旧记录自动归档为 `placed-bench-slot-N.json.invalid-yyyyMMdd-HHmmss-fff`，销毁悬空占位/临时椅、清索引行，并恢复到当前房间真实长椅（如 `Room_Tram/RestBench`）或安全椅 `Fungus1_37/RestBench`，进入游戏后自动补存。
+- **运行中坠落 / hazard 循环兜底**：新增 `MonitorUnsafeFallLoop`，检测持续下坠、hazard 锚点下方无 Terrain、短时间反复回到不安全 hazard 点；触发 `Fall-loop recovery triggered ...` 后立即重定向安全重生点、清 hazard / `disablePause` / `atBench`、恢复 gravity/input 并保存。
+- **切槽与 New Game**：切存档槽时旧持久 marker 立即改名 `BenchScan Placed Bench (stale)` 失活并去重，保证同一时刻只有 1 个 canonical marker；同槽新建游戏时旧 placed-bench 记录归档为 `.newgame-<时间>` 并清空 Current / 占位 / 索引行。
+- **文档**：`坏档与Bug说明.txt` 新增 0.9.48 死档根因、自动修复、日志关键词、情况 J/K 与「方法 1B：手动移走悬空临时长椅记录」；`安装说明.txt`、`下载安装说明`、`README.md`、`CHANGELOG.txt` 同步更新。
+- **实测**：真实游戏 + 干净 BepInEx 测试环境 R1~R8 全部 PASS（悬空放置拒绝；0.9.47 悬空旧档冷启动恢复 + 二次冷启动稳定；正常临时椅坐下保存冷启动；临时椅死亡重生；运行中坠落循环恢复；双槽来回切换；同槽 New Game 清理；0.9.45 旧 type1 坏档回归）。Release 构建 0 警告 0 错误。
 
 ## 下载文件
 
 | 文件 | 说明 | 字节数 | SHA-256 |
 | --- | --- | ---: | --- |
-| `BenchScanHK-0.9.47-HK.zip` | 完整包：BepInEx + 插件 + 预览图 + 一键安装/卸载脚本 + 坏档与Bug说明 | 67,953,548 | `B045060BC5B6C2E21E6D52C9E2A36C763853C9D564F20F1DA625D19BC207F924` |
-| `BenchScanHK-0.9.47-plugin-only.zip` | 仅插件包：已有 BepInEx 5.4.x 时使用，附安装说明与坏档与Bug说明 | 470,115 | `8053D7370566D4523F07BBD034A2EE6295CF73AADE23232E286A841792A0C08D` |
-| `SHA256SUMS-0.9.47.txt` | 两个 ZIP 与包内 DLL 的 SHA256 校验值 | 303 | `1F5178A6ED964297897B60107804C3C71E131069C242EB4DD4F5928F44F170B9` |
+| `BenchScanHK-0.9.48-HK.zip` | 完整包：BepInEx + 插件 + 预览图 + 一键安装/卸载脚本 + 坏档与Bug说明 | 67,963,239 | `95777ADB9C4F8F36B5DC88F18FC87C2E20964EC33ADF2BB27E391B31509A54DC` |
+| `BenchScanHK-0.9.48-plugin-only.zip` | 仅插件包：已有 BepInEx 5.4.x 时使用，附安装说明与坏档与Bug说明 | 476,215 | `157F8914BE4689435612A2779E13437E2A0B66240DAA1B8B9873DDC0DA4F1C0F` |
+| `SHA256SUMS-0.9.48.txt` | 两个 ZIP 与包内 DLL 的 SHA256 校验值 | 303 | `7F0819831960E284D570D715DCDAF339BE5D3524B5C41E4D4240B0AAC9DF1775` |
 
 ## 验证
 
-- Release 构建（`dotnet build -c Release --no-restore`）0 警告 0 错误。
-- `BenchScanHK.dll` 409,088 字节，SHA-256 `76F1184B833124C9F9610ECBCE96B1E058F0EB62A779DDE4612C5CD2E0F0C495`，文件版本 `0.9.47.0`。
-- 两个 ZIP `testzip()` 通过；完整包 93 个条目、仅插件包 4 个条目；两个包都含 `安装说明.txt` 与 `坏档与Bug说明.txt`，版本号与说明内容校验通过。
-- 0.9.47 仅新增文档并升级版本号，未改玩法 / 修复逻辑，未重新执行游戏内实机回归测试；0.9.45 的真实游戏坏档恢复、旧记录迁移与坐临时长椅保存测试结果继续适用于同一套逻辑。
+- Release 构建（`dotnet build -c Release`）0 警告 0 错误。
+- `BenchScanHK.dll` 417,280 字节，SHA-256 `C9932662FB8CF72B3E13E901C42849B7EAE227AD89F52EBB82FF9B911602CBAF`，文件版本 `0.9.48.0`，产品版本 `0.9.48`。
+- 两个 ZIP `testzip()` 通过；完整包 93 个条目、仅插件包 4 个条目；包内 DLL、安装说明、坏档与Bug说明校验通过。
+- 测试环境已还原为基线插件（BenchScanHK.dll SHA-256 `045FE92DD094DA05CD5216B2CAB35A1E238F10611485962846876AE59EB235F0`）、基线 config 与 save；探针源码已从 `.bak` 还原并重建。
 
 ## 兼容性
 
 - 测试环境：Hollow Knight 1.5.78.11833（便携版）与 1.5.12620
 - 前置：BepInEx 5.4.x（已包含在完整包内）
-- 旧版本 0.9.46 / 0.9.45 / 0.9.44 / 0.9.42 / 0.9.41 / 0.9.40 / 0.9.39 / 0.9.38 / 0.9.37 / 0.9.34 / 0.9.33 / 0.9.31 / 0.9.30 / 0.9.28 等继续保留
+- 旧版本 0.9.47 / 0.9.46 / 0.9.45 / 0.9.44 / 0.9.42 / 0.9.41 / 0.9.40 / 0.9.39 / 0.9.38 / 0.9.37 / 0.9.34 / 0.9.33 / 0.9.31 / 0.9.30 / 0.9.28 等继续保留
 
 ## 修复与反馈
 
-遇到临时长椅卡死/坏档，先看随包 `坏档与Bug说明.txt` 第五节方法 1：备份存档与配置后升级 0.9.47 读取卡死存档等待 3~10 秒。仍无法解决请到 B 站搜索 / 私信「浮生半日真君」，带上游戏版本、BenchScanHK 版本、BepInEx 版本、出问题前临时长椅场景、`BepInEx\LogOutput.log`、`BepInEx\config\BenchScan\` 打包、坏档备份 `userN.dat`（私信，不要公开发原档）、已尝试方法与截图。
+遇到临时长椅卡死/坏档（尤其是读档后从半空下坠、反复闪回、重启复发），先看随包 `坏档与Bug说明.txt` 第五节方法 1：备份存档与配置后升级 0.9.48 读取等待 3~10 秒；若仍异常，用方法 1B 把 `saves\placed-bench-slot-N.json` 改名 `.bak` 后再读。仍无法解决请到 B 站搜索 / 私信「浮生半日真君」，带上游戏版本、BenchScanHK 版本、BepInEx 版本、出问题前临时长椅场景、`BepInEx\LogOutput.log`、`BepInEx\config\BenchScan\` 打包、坏档备份 `userN.dat`（私信，不要公开发原档）、已尝试方法与截图。
